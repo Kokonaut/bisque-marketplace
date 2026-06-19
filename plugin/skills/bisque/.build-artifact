@@ -1,0 +1,14 @@
+This directory is a checked-in build artifact.
+
+DO NOT EDIT FILES HERE DIRECTLY. They will be overwritten on the next build.
+
+Canonical sources:
+  - packages/skills/shared/{BISQUE.md,AGENTS.md,references/*.md}
+  - packages/skills/claude-code/{SKILL.md,AGENTS.md,references/*.md,commands/*.md}
+
+To regenerate this directory after editing canonical sources:
+  pnpm --filter @bisque/skills build
+
+CI verifies sync via: scripts/check-plugin-mirror-sync.sh
+
+See packages/skills/README.md for the full edit-flow.

@@ -1,0 +1,20 @@
+{
+	"name": "bisque-marketplace",
+	"metadata": {
+		"description": "Public marketplace for the Bisque Claude Code plugin",
+		"version": "0.5.2"
+	},
+	"owner": {
+		"name": "Bisque",
+		"email": "team@bisquelayer.com"
+	},
+	"plugins": [
+		{
+			"name": "bisque",
+			"description": "Persistent memory layer for your AI agent — context that survives across sessions, devices, and AI providers",
+			"source": "./plugin",
+			"category": "productivity",
+			"keywords": ["memory", "context", "knowledge", "PARA", "second-brain"]
+		}
+	]
+}

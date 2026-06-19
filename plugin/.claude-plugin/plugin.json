@@ -1,0 +1,13 @@
+{
+	"name": "bisque",
+	"version": "0.5.2",
+	"description": "Persistent memory layer for your AI agent — context that survives across sessions, devices, and AI providers",
+	"author": {
+		"name": "Bisque",
+		"email": "team@bisquelayer.com"
+	},
+	"repository": "https://github.com/Kokonaut/bisque",
+	"license": "MIT",
+	"keywords": ["memory", "context", "knowledge", "PARA", "second-brain"],
+	"skills": "./skills/"
+}
