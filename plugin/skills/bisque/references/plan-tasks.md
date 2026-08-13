@@ -515,9 +515,9 @@ Tasks always live at `tasks/<padded-num>-<slug>/task.md` — the bisque task ent
 - **Don't promote design output to Resources/Areas during the session.** Promotion is a `/bisque:distill` ritual. The design captures the *raw* output; distill decides what's reusable.
 - **Don't over-link.** `bisque link` should connect the design doc to recall hits that informed it, not every doc in the project. 2–4 links is healthy.
 
-## OpenClaw mirror
+## Hosts without the slash command
 
-Slash commands are Claude-Code-flavored. OpenClaw does not invoke `/bisque:plan-tasks` directly — when an OpenClaw user asks to plan something, drive the same four phases via the underlying CLI primitives:
+Slash commands are Claude-Code-flavored. Hosts that do not ship `/bisque:plan-tasks` — OpenClaw and Codex today — cannot invoke it directly. **This is the fallback to use on any such host.** When the user asks to plan something, drive the same four phases via the underlying CLI primitives:
 - `bisque recall` for delta A
 - `bisque get` for AGENTS.md/frontmind (delta B)
 - `bisque list --path-prefix 2-Areas/` + `--path-prefix 3-Resources/` plus `bisque get` for delta C; same tiered prompt + confirmation flow

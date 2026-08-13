@@ -556,7 +556,7 @@ bisque persona add-feedback abc12345-... "missed SQL injection in /search; cover
 
 ## Plugin Commands
 
-> **Claude Code only.** OpenClaw users install the Bisque skill bundle via `bisque skill install --target openclaw` instead — see `packages/plugin-openclaw/README.md`.
+> **Claude Code only.** On other hosts, install the Bisque skill bundle with `bisque skill install --target <your-host>` instead — `--target openclaw` for OpenClaw (see `packages/plugin-openclaw/README.md`). **Do not pass a target that is not your host**: the bundle it installs carries that host's command dialect and will not resolve on yours.
 
 ### `bisque plugin install [--force]`
 
@@ -827,20 +827,20 @@ If the file doesn't exist yet, the command prints a hint and exits 0.
 
 ## Slash Commands
 
-These are not CLI commands — they are Claude Code slash commands shipped with the Bisque plugin. The user invokes them in chat (e.g., typing `/bisque:distill`) rather than at the shell.
+These are not CLI commands. On Claude Code and OpenClaw the user invokes them in chat (e.g., typing `/bisque:distill`) rather than at the shell. **On Codex the invocation model differs** — commands ship as skills, which the model may select on its own rather than waiting to be typed. That difference is why the destructive commands are not emitted there; see the table.
 
 ### Platform availability
 
-| Command | Claude Code | OpenClaw | Why |
-|---------|-------------|----------|-----|
-| `/bisque:run-chain` | ✓ | ✓ | Orchestration; minimal interactive UX |
-| `/bisque:distill` | ✓ | ✓ | Mostly mechanical; menu-driven |
-| `/bisque:recall` | ✓ | ✓ | Single-shot query |
-| `/bisque:save` | ✓ | ✓ | Single-shot capture |
-| `/bisque:plan-tasks` | ✓ | — | Depends on Claude Code's `AskUserQuestion` multi-option chooser for every transition (PARA sweep, design iteration, taskification). The recommendation-first dialog model doesn't translate to OpenClaw's interaction surface without a substantive rework. |
-| `/bisque:add-context` | ✓ | — | Same root cause: heavy `AskUserQuestion` use for proposal-and-pick capture flow. |
+| Command | Claude Code | OpenClaw | Codex | Why |
+|---------|-------------|----------|-------|-----|
+| `/bisque:recall` | ✓ | ✓ | ✓ | Single-shot query; read-only, so model-selection carries no risk |
+| `/bisque:run-chain` | ✓ | ✓ | — | Orchestration; minimal interactive UX. **Codex-gated:** its gates (preflight confirmation, retry/skip/abort pauses, C1 destructive-merge hard-pause) are prose addressed to a human operator. As a Codex skill it becomes model-selectable, and no platform-level gate replaces the human. |
+| `/bisque:distill` | ✓ | ✓ | — | Mostly mechanical; menu-driven. **Codex-gated:** moves and archives documents; same model-selectability reason. |
+| `/bisque:save` | ✓ | ✓ | — | Single-shot capture. **Codex-gated:** writes; same reason. |
+| `/bisque:plan-tasks` | ✓ | — | — | Depends on Claude Code's `AskUserQuestion` multi-option chooser for every transition (PARA sweep, design iteration, taskification). The recommendation-first dialog model doesn't translate to OpenClaw's interaction surface without a substantive rework. Codex port tracked by Bisque task `086db52f`. |
+| `/bisque:add-context` | ✓ | — | — | Never entered the target-agnostic `commands/` layer, so it has no `emit` block to set. Not a capability gap — a packaging one. Tracked by Bisque task `086db52f`. |
 
-Commands authored under `packages/skills/commands/<cmd>/` (with `emit: openclaw: true` in `command.yaml`) ship to both dist trees. Commands authored under `packages/skills/claude-code/commands/<cmd>.md` ship only to the Claude Code dist tree by design — see "Why" column above. The `--autonomous` flag works identically on every command that defines it; the OpenClaw gap is about command availability, not about flag semantics.
+Commands authored under `packages/skills/commands/<cmd>/` ship to whichever targets their `command.yaml` `emit` block names — every known target must be declared explicitly, so a gap is always a recorded decision rather than a default. Commands authored under `packages/skills/claude-code/commands/<cmd>.md` ship only to the Claude Code dist tree — see "Why" column above. The `--autonomous` flag works identically on every command that defines it; the per-platform gaps are about command availability, not flag semantics.
 
 ### `/bisque:add-context`
 

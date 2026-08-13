@@ -231,17 +231,19 @@ Also test:
 - Filepath invocation: create a temp file with notes, run
   `/bisque:add-context ./notes.md` — verify it reads the file and proposes.
 
-## OpenClaw mirror
+## Hosts without the slash command
 
-Slash commands are Claude-Code-flavored. OpenClaw does not invoke
-`/bisque:add-context` directly — when an OpenClaw user (or autonomous loop)
-wants to capture context, drive the same flow via the underlying CLI
-primitives: survey or seed, propose, write with `bisque add`, categorize, link.
-The propose-then-confirm interaction style applies identically; only the slash
-command wrapper is missing.
+Slash commands are Claude-Code-flavored. Hosts that do not ship
+`/bisque:add-context` — OpenClaw and Codex today — cannot invoke it directly.
+**This is the fallback to use on any such host.** When the user (or an
+autonomous loop) wants to capture context, drive the same flow via the
+underlying CLI primitives: survey or seed, propose, write with `bisque add`,
+categorize, link. The propose-then-confirm interaction style applies
+identically; only the slash command wrapper is missing.
 
-This is a follow-up — when OpenClaw gets slash-command equivalents, mirror
-this command into `packages/skills/openclaw/commands/`.
+Porting the command itself is tracked by Bisque task `086db52f` — it never
+entered the target-agnostic `packages/skills/commands/` layer, so the gap is
+packaging, not capability.
 
 ## Failure modes
 
