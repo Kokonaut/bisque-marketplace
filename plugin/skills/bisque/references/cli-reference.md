@@ -307,6 +307,7 @@ Update task fields. At least one flag is required.
 | `--title <title>` | string | New title |
 | `--content <content>` | string | New content |
 | `--project-path <path>` | string | PARA project path |
+| `--expected-version <n>` | integer | Guard with the version printed by `task get`; stale writes return `version-conflict` |
 | `--chain-order <n>` | string | Position in chain (decimals allowed, e.g. `2.5` inserts between `2` and `3`) |
 | `--assigned-agent-ids <ids>` | string | Comma-separated agent IDs |
 | `--reference-docs <docIds>` | string | Comma-separated doc UUIDs |
@@ -687,9 +688,12 @@ recommendations   (require your judgment)
   frontmindMissing[]        Workstream has backmind but no frontmind
   archiveDistillation[]     Project should run archive distillation
   readyTasks[]              Queued tasks whose deps are met
-  orphanedTasks[]           Task assigned to a deleted project
+  orphanedTasks[]           Deprecated: any chain-less task (legacy semantics)
   brokenLinks[]             Link targets missing or moved
   misplacedDocs[]           Doc in wrong PARA location
+  unclassifiedTasks[]?      Task has no known project
+  archivedProjectTasks[]?   Non-terminal task belongs to an archived project
+  staleChainlessTasks[]?    Chain-less terminal task older than 90 days
 
 summary
   mechanicalFixes           Count

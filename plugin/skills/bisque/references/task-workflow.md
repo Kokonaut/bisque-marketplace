@@ -344,6 +344,24 @@ queued -> in-progress -> done
 | `done` | Work completed successfully |
 | `cancelled` | Task abandoned |
 
+### Reassigning unfiled tasks
+
+Reassignment is suggestion-first and always confirmed one task at a time. Fetch the workspace
+structure and the full task, then propose one existing live project with a short rationale. If the
+evidence is weak or points to multiple projects, show the evidence and ask which project owns the
+task. Do not present a bare project dropdown and do not guess.
+
+After the user confirms this specific task, carry the version returned by `task get` into the
+read-modify-write. Change only `projectPath`:
+
+```bash
+bisque task get <taskId> # note Version
+bisque task update <taskId> --project-path "1-Projects/Auth" --expected-version <version>
+```
+
+On `version-conflict`, fetch the task again and re-present the refreshed suggestion for confirmation.
+Do not silently retry. Reassignment has no bulk mode and never uses a delete path.
+
 ### Lease-Based Locking
 
 When an agent claims a task:
