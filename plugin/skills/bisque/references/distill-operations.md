@@ -148,7 +148,22 @@ After the model writes, the planner splices the preserved regions back into the 
 **Programmatic candidate sets.** The following are computed by query and supplied to the model as fixed input — not LLM-judged:
 - `status.md` "Recently landed" — `bisque list --updated-since <lastDistilledAt> --sort updatedAt:desc --limit 5` for the project subtree.
 - Backmind-source list per refresh action — `bisque list --path-prefix <workstream-path>` filtered to non-skip-list paths.
-- Link-health check — UUIDs in `linkedDocs` resolved against current document state; paths in `## Sources` markdown links resolved against current `filepath` of each linked doc.
+- Link-health check — UUIDs in `linkedDocs` resolved against current document state by the targeted legacy-link preflight below; paths in `## Sources` markdown links resolved against each linked doc's current `filepath`.
+
+**Targeted legacy-link preflight (before every refresh action).** The bounded candidate-content survey is a freshness input, not a link resolver. Before constructing a rewrite prompt, independently resolve every UUID already present in the target's `linkedDocs`, including UUIDs omitted from the candidate survey. Use `bisque get <uuid>` in bounded concurrent groups (or an equivalent authenticated batch-by-ID/query surface when available). Never substitute an unfiltered project/workspace listing or infer that a UUID is stale merely because it was absent from a bounded result.
+
+Record one resolution result per legacy UUID:
+
+| result | classification | required action |
+|---|---|---|
+| Document resolves at the same filepath | `valid` | Retain UUID and markdown path. |
+| Document resolves at a different filepath | `moved` | Retain UUID; rewrite every corresponding `## Sources` link to the returned current filepath. |
+| Authoritative lookup returns not-found or access-denied | `deleted-or-inaccessible` | Plan `prune-stale-link`; do not remove anything until that action is approved and executed. |
+| Lookup times out, is rate-limited, returns 5xx, or otherwise fails transiently | `transient-lookup-failure` | Fail the refresh action without changing its prior body; never prune on this result. |
+
+Not-found and access-denied intentionally share one externally observable class: tenant-safe APIs may conceal an inaccessible document as not-found. Action errors name the UUID, prior markdown path when known, and classification (for example, `legacy source <uuid> (<path>): transient-lookup-failure`). Do not collapse these into a generic bounded-snapshot or backlink-gate error.
+
+**Rewrite source-set construction.** For a wholesale rewrite, supply the union of (a) current in-scope backmind sources from targeted path-prefix queries and (b) successfully resolved legacy sources required to retain source coverage. Deduplicate by UUID and fetch full bodies only for that fixed set. For delta-mode, construct this union per changed section; unchanged sections are preserved verbatim and contribute their successfully resolved legacy UUID/path pairs to the final link set without requiring their prose to be regenerated. A transient resolution failure in either a changed or preserved section fails the action closed.
 
 **`status.md` ground truth.** Each section has a designated source:
 - **Current focus** — derived from: (a) most-recent in-progress task in `bisque task list --status in-progress`, (b) most-recently-updated `frontmind/<workstream>.md`, (c) any `<!-- protected -->` block in the prior `status.md`. If none present, render `**Current focus:** TBD — no in-flight task or recent workstream activity.` **Empty-explicit beats confidently-wrong.**
@@ -156,10 +171,15 @@ After the model writes, the planner splices the preserved regions back into the 
 - **Recently landed** — programmatic candidate set, above.
 - **Open questions** — extracted from `## Open Questions` sections of existing frontmind files (regex), deduplicated. If empty, render `_None._`.
 
-**Sources-backlink linter (post-rewrite).** After every refresh action, a programmatic check rejects the output if:
+**Sources-backlink linter (post-rewrite).** After every wholesale refresh action, a programmatic check rejects the output if:
 - More than 40% of body bullets contain zero markdown links (anti-pro-forma rule).
 - Any UUID in `linkedDocs` is not referenced anywhere in the body.
 - Any markdown link in the body resolves to a doc UUID not in `linkedDocs`.
+- Any `## Sources` path differs from the current filepath returned for its linked UUID.
+
+In delta-mode, apply rewrite-from-sources, voice/format, bullet coverage, and length checks only to changed sections. After combining changed and preserved sections, apply only the three link-integrity checks to the complete file: every `linkedDocs` UUID is referenced, every markdown link has a matching UUID, and every source path is current. Verbatim preserved prose never re-enters the bullet-coverage, format, or length gates.
+
+The emitted `linkedDocs` array and markdown `## Sources` section are one synchronized result: moved paths are rewritten while UUIDs remain stable; an approved `prune-stale-link` removes the stale UUID and every corresponding markdown link in the same update. Delta-mode's whole-file link-integrity pass includes verbatim preserved sections even though its prose-quality gates do not.
 
 On rejection, the action retries once with a tightened prompt explicitly citing the failed bullets/UUIDs. On second failure, the action fails (`status: failed`) and the prior body is left in place.
 
@@ -171,7 +191,7 @@ Soft caps are advisory; hard caps are enforced programmatically.
 
 **Voice/format anchor.** Refresh actions are prompted with a short style spec: second-person summary prose; no emoji; bullets for lists ≥3 items, prose for ≤2; canonical section order matches the templates in `frontmind-backmind.md`. Without this anchor, files mutate visual shape across runs even when content is correct.
 
-**Hand-edit protection.** When `frontmind/overview.md` or any `frontmind/<workstream>.md` has `updatedAt > lastDistilledAt` AND modifying-author signals indicate a non-distill writer (no Librarian rollup learning entry citing this file in the matching window), the gate degrades from "rewrite wholesale" to **delta-mode**: distill rewrites *only* sections whose backmind sources have new docs, leaving other sections verbatim. Per-section refresh, not per-file rewrite.
+**Hand-edit protection.** When `frontmind/overview.md` or any `frontmind/<workstream>.md` has `updatedAt > lastDistilledAt` AND modifying-author signals indicate a non-distill writer (no Librarian rollup learning entry citing this file in the matching window), the gate degrades from "rewrite wholesale" to **delta-mode**: distill rewrites *only* sections whose backmind sources have new docs, leaving other sections verbatim. Validate changed sections for rewrite-from-sources, formatting, length, and bullet coverage. Validate preserved sections for legacy-link resolution and `linkedDocs`/markdown synchronization only; unrelated legacy prose does not have to be regenerated or satisfy a changed-section prompt. After combination, the whole-file pass checks link integrity only.
 
 The user can also wrap any block in `<!-- protected -->` ... `<!-- /protected -->` for unconditional verbatim preservation — the simpler escape hatch.
 
@@ -188,7 +208,7 @@ The user can also wrap any block in `<!-- protected -->` ... `<!-- /protected --
 | `archive-frontmind-workstream` | Move user-confirmed orphan `frontmind/<workstream>.md` → `frontmind/_archived/<workstream>.md` (within-project). Only emitted on explicit user redirection during plan review. |
 | `suggest-workstream` | Plan note (no execution) — flags a backmind subdir with 1-2 docs (below maturity gate). |
 | `suggest-archive-workstream` | Plan note (no execution) — flags an existing frontmind file whose backmind activity is >90 days stale. |
-| `prune-stale-link` | Remove a broken link in a frontmind file. |
+| `prune-stale-link` | After plan approval, atomically remove a `deleted-or-inaccessible` UUID and its markdown source links, then run the backlink linter. Never emit for transient lookup failures. |
 | `split-frontmind` | Split an oversized workstream file (>2000 words). |
 | `agents-refresh` | Inline `bisque agents refresh <path>` for a dirty directory. |
 | `agents-refresh-tree` | Walks every directory in the project subtree via `bisque agents refresh-tree <projectRoot>`. Emitted by `--walk-tree`. Independent of `--full` (which bypasses freshness checks but doesn't change scope). |
@@ -271,7 +291,7 @@ Flat backmind / all subdirs in skip-list → plan only `status.md` + `overview.m
 
 **Step 6 — Plan `agents-refresh` actions** for every dirty directory in the project subtree (project root + `frontmind/` + each touched `backmind/<workstream>/`). These run inline as plan actions invoking `bisque agents refresh <path>` directly — **no Librarian subagent dispatch.**
 
-**Step 7 — Plan `prune-stale-link` actions** for any link the quality gate flagged as broken across all frontmind files.
+**Step 7 — Plan `prune-stale-link` actions** for each legacy link classified `deleted-or-inaccessible` by the targeted preflight. Include the UUID, prior path, and affected frontmind file in the action. The preflight is a target-level barrier: finish every legacy lookup for one frontmind target before planning any mutation to that target. If any lookup is `transient-lookup-failure`, record one failed refresh action and suppress all writes for that target, including moved-path rewrites, prunes, splits, and target-dependent `agents-refresh`; no successful lookup result may partially mutate it. Otherwise, every prune action depends explicitly on the successful preflight and the target's refresh/write action, so later-action continuation cannot bypass the barrier. Pruning is plan-reviewed: before approval, and on any execution or linter failure, retain the prior body and `linkedDocs` unchanged. Never plan pruning solely because a link was absent from the bounded survey or because its lookup failed transiently.
 
 **Step 8 — Plan `split-frontmind` actions** for any workstream file projected to exceed 2000 words after rewrite.
 
@@ -281,6 +301,7 @@ Flat backmind / all subdirs in skip-list → plan only `status.md` + `overview.m
 2. **`agents-refresh` precedes `strip-working-here-block` for the same path.** `bisque agents refresh` preserves the working-here block; if order is reversed, refresh re-introduces what we just stripped.
 3. **Frontmind writes precede `agents-refresh frontmind/`** for the same project subtree. Writing status.md while frontmind/AGENTS.md is mid-refresh creates a transient inconsistency where nav doesn't list the just-written file.
 4. **`split-frontmind` runs after the `refresh-frontmind-workstream` whose output triggered it.** Splits operate on the just-written body.
+5. **Legacy-link preflight gates every target mutation.** A transient lookup suppresses the target's refresh, moved-path rewrite, prune, split, and dependent nav refresh actions. With no transient result, prunes depend on the successful target refresh/write and execute atomically against that result.
 
 **Post-execution rollup.** When the run did substantive work (≥1 workstream file refreshed/created/archived OR ≥1 dir nav-refreshed), distill writes one rollup learning to the Librarian persona:
 
@@ -432,8 +453,9 @@ See `tests/promptfoo/scenarios/agents-md-context-load.yaml` for the V2 evidence-
 
 - **rewrite-from-sources, never seed from prior body.** Refresh actions reconstitute against backmind ground truth (this is the rewrite-from-sources contract above).
 - **Programmatic preservation, not prompt-side.** `## Notes for agents` and `<!-- protected -->` blocks are extracted by regex and spliced back; never trusted to LLM "preserve verbatim" instructions.
-- **Sources-backlink linter is mandatory** post-rewrite. >40% pro-forma bullets, dangling `linkedDocs`, or unlinked body markdown → reject + retry once + leave prior on second failure.
-- **Hand-edit protection** degrades the gate to delta-mode when a non-distill writer has touched the file. `<!-- protected -->` is the wider escape hatch.
+- **Resolve legacy links independently of the bounded survey.** Target every prior `linkedDocs` UUID; moved paths keep UUIDs, deleted-or-inaccessible links become reviewed prune actions, and transient lookup failures leave the prior body intact.
+- **Sources-backlink linter is mandatory** post-rewrite or prune. >40% pro-forma bullets, dangling `linkedDocs`, stale source paths, or unlinked body markdown → reject + retry once + leave prior on second failure.
+- **Hand-edit protection** degrades the gate to delta-mode when a non-distill writer has touched the file. Validate only changed prose plus preserved-section link integrity; `<!-- protected -->` is the wider escape hatch.
 - Never edit source documents in place during `refresh` or `promote`. Distillation outputs are *new* documents with link-backs.
 - Never auto-create an Area, even after plan approval.
 - Never silently create a near-duplicate Resource — always run the duplicate check.
