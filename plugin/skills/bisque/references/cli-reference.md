@@ -869,14 +869,18 @@ Full runbook: `references/add-context.md`.
 
 ### `/bisque:plan-tasks [topic]`
 
-Project-aware design + task-planning session. Ships two artifacts to Bisque: a **design doc** in `1-Projects/<project>/backmind/designs/<YYYY-MM-DD>-<topic-slug>.md`, and a **task chain** ready for `/bisque:run-chain` (or a standalone task if N=1). Four phases:
+Bisque-native scoping, design and execution planning. Uses relevant recall,
+project context, Areas/Resources and inspected repository evidence. Produces a
+design with an execution plan and self-contained tasks, with explicit references,
+inputs/outputs, acceptance checks and dependency UUIDs. One task needs no chain.
 
-1. **Phase 1 — Open exploration.** Wraps `superpowers:brainstorming` for divergent ideation. The brainstorm body (clarifying questions, ranking, anti-pattern guards) comes verbatim from that skill.
-2. **Phase 2 — Design synthesis.** Drafts a structured design doc inline (Goal, Scope, Decisions, Approach, Open Questions, Risks, Sources). PM scope check fires here if a PM exists.
-3. **Phase 3 — Task decomposition.** Breaks the design into self-sufficient tasks per the task-authoring contract (`references/task-workflow.md`). User reviews/edits the proposed list as a single recommendation; PM task-level review fires after first edits.
-4. **Phase 4 — Persist.** `bisque add` design doc, `bisque chain create`, `bisque task create` per task with `--reference-docs <designDocId>`, return the chain ID.
-
-Wrapped by three Bisque-aware deltas: recall intro (`bisque recall`), active-project priming (AGENTS.md + frontmind), structured persist (design doc + chain + tasks). Recommendation-first: every transition surfaces a proposal and waits for user approval. Never auto-persists.
+Depth adapts to uncertainty and impact: compact for clear work, fuller design for
+consequential choices, investigation first when a blocking assumption is unresolved.
+PM scope/task review applies when available; specialist review is optional and
+risk-driven. Routine drafting proceeds within the user's authorization. Finish
+reviewable artifacts before requesting persistence approval if it is still needed;
+prior authorization to create the reviewed tasks is sufficient. Read back saved
+artifacts and report partial failures before suggesting execution.
 
 | Flag | Description |
 |------|-------------|

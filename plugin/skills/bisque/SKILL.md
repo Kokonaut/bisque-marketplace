@@ -34,7 +34,7 @@ Seed AGENTS.md and the project's PM persona at the same time. Run the question s
 
 ## Trigger: user says "let's plan / design / scope X" — non-trivial scoping
 
-Suggest `/bisque:plan-tasks`. Skip for trivial one-off changes or open-ended exploration with no execution intent. See [plan-tasks.md](references/plan-tasks.md).
+Use `/bisque:plan-tasks` for native scoping, design and task planning. Match depth to uncertainty; skip task creation for exploration without execution intent. See [plan-tasks.md](references/plan-tasks.md) for guidance and optional evidence.
 
 ## Trigger: user says "run chain X" / "execute that chain"
 

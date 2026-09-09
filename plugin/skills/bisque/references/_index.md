@@ -1,38 +1,42 @@
-# Bisque Reference Index
+# Reference index
 
-Navigation aid. One-sentence summary per shared reference doc.
+## Operations
 
-> Wave 2 P6A: navigation-only; slash commands don't route through it yet (gated on Wave 2 P6 B/C telemetry).
+- [add-context.md](./add-context.md) — Capture
+- [chain-runner-swarm.md](./chain-runner-swarm.md) — Swarm
+- [chain-runner.md](./chain-runner.md) — Execution
+- [distill-operations.md](./distill-operations.md) — Distill
+- [distill-organization.md](./distill-organization.md) — Placement
+- [distill-reuse-signals.md](./distill-reuse-signals.md) — Promotion
+- [plan-tasks.md](./plan-tasks.md) — Planning
 
-## Slash command operations
+## Concepts
 
-- [add-context.md](./add-context.md) — `add-context` capture playbook
-- [chain-runner-swarm.md](./chain-runner-swarm.md) — `run-chain` swarm helpers
-- [chain-runner.md](./chain-runner.md) — `run-chain` playbook
-- [distill-operations.md](./distill-operations.md) — `distill` refresh/promote/archive
-- [distill-organization.md](./distill-organization.md) — distill placement + naming
-- [distill-reuse-signals.md](./distill-reuse-signals.md) — when-to-promote heuristics
-- [plan-tasks.md](./plan-tasks.md) — `plan-tasks` design + decompose flow
+- [adversarial-review.md](./adversarial-review.md) — Review
+- [autonomous-mode.md](./autonomous-mode.md) — autonomous mode
+- [autonomous-poller.md](./autonomous-poller.md) — autonomous poller
+- [first-use.md](./first-use.md) — first-use setup
+- [frontmind-backmind.md](./frontmind-backmind.md) — Context
+- [librarian.md](./librarian.md) — Librarian dispatch
+- [maintenance.md](./maintenance.md) — workspace upkeep
+- [para-classification.md](./para-classification.md) — PARA
+- [personas.md](./personas.md) — Personas
+- [planning-accounts.md](./planning-accounts.md) — Practitioners
+- [planning-decomposition.md](./planning-decomposition.md) — task contracts
+- [planning-design.md](./planning-design.md) — scope + design
+- [planning-evaluation.md](./planning-evaluation.md) — Evaluation
+- [planning-evidence.md](./planning-evidence.md) — research synthesis
+- [planning-findings.md](./planning-findings.md) — Findings
+- [planning-sources.md](./planning-sources.md) — source assessments
+- [planning-studies.md](./planning-studies.md) — Studies
+- [pm-review.md](./pm-review.md) — PM review
+- [project-setup.md](./project-setup.md) — Project setup
+- [task-workflow.md](./task-workflow.md) — Tasks
 
-## Concept references
+## CLI
 
-- [adversarial-review.md](./adversarial-review.md) — multi-persona review pattern
-- [autonomous-mode.md](./autonomous-mode.md) — `--autonomous` flag contract (lazy-loaded)
-- [autonomous-poller.md](./autonomous-poller.md) — unattended-poller loop; only `claimantClass: autonomous` caller
-- [first-use.md](./first-use.md) — first-use ritual (auth → BISQUE.md → optional first project)
-- [frontmind-backmind.md](./frontmind-backmind.md) — frontmind/backmind/AGENTS.md hierarchy
-- [librarian.md](./librarian.md) — Librarian persona charter + dispatch
-- [maintenance.md](./maintenance.md) — `bisque maintenance` + archive distill
-- [para-classification.md](./para-classification.md) — PARA placement decisions
-- [personas.md](./personas.md) — persona system overview
-- [pm-review.md](./pm-review.md) — PM persona invocation pattern
-- [project-setup.md](./project-setup.md) — AGENTS.md + PM creation ritual
-- [task-workflow.md](./task-workflow.md) — task authoring + lifecycle
-
-## CLI command categories
-
-- [cli-reference.md](./cli-reference.md) — every CLI command, flag, and endpoint
+- [cli-reference.md](./cli-reference.md) — CLI usage
 
 ## API surface
 
-- [error-envelopes.md](./error-envelopes.md) — stable API error tokens + recommended agent actions
+- [error-envelopes.md](./error-envelopes.md) — API errors

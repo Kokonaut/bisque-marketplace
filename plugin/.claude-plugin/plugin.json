@@ -1,6 +1,6 @@
 {
 	"name": "bisque",
-	"version": "0.5.2",
+	"version": "0.5.3",
 	"description": "Persistent memory layer for your AI agent — context that survives across sessions, devices, and AI providers",
 	"author": {
 		"name": "Bisque",
