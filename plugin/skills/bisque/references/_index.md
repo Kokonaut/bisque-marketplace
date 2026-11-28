@@ -31,6 +31,7 @@
 - [planning-studies.md](./planning-studies.md) — Studies
 - [pm-review.md](./pm-review.md) — PM review
 - [project-setup.md](./project-setup.md) — Project setup
+- [session-reporting.md](./session-reporting.md) — Session reporting
 - [task-workflow.md](./task-workflow.md) — Tasks
 
 ## CLI

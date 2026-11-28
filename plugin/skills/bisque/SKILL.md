@@ -8,7 +8,7 @@ allowed-tools: Bash(bisque *)
 
 # Bisque — Personal Context Management
 
-**Bisque** is a persistent context workspace; user knowledge survives across sessions, devices, and AI providers. All interaction uses the `bisque` CLI — see [cli-reference.md](references/cli-reference.md). This file is a **trigger map**: each section opens with a trigger and an action.
+**Bisque** is a persistent context workspace; user knowledge survives across sessions, devices, and AI providers. All interaction uses the `bisque` CLI — see [cli-reference.md](references/cli-reference.md). This file is a **trigger map**: trigger → action.
 
 ## Trigger: session start
 
@@ -20,21 +20,25 @@ allowed-tools: Bash(bisque *)
 6. Pull **backmind** docs on demand.
 7. If no AGENTS.md exists for an active project, offer to create one (see "new project" trigger).
 
+## Trigger: authorized session lifecycle reporting
+
+Only when the operator has enabled session reporting for the configured Bisque endpoint, use `bisque session report` at launch, on an existing heartbeat, at milestones, and when blocked or stopping. Use stable namespaced IDs and safe, explicit fields. See [session-reporting.md](references/session-reporting.md) for statuses, revisions, parent mapping, and startup behavior.
+
 ## Trigger: no `BISQUE.md` → first-use ritual
 
-Walk the conversational ritual: `bisque auth login` → `bisque manifest` + Librarian → optional first-project AGENTS.md (one question at a time, never bulk-prompt). Propose the first `/bisque:distill` only after 3–5 docs accumulate AND a natural breakpoint hits — not on first save. Full ritual: [first-use.md](references/first-use.md).
+Conversational ritual: `bisque auth login` → `bisque manifest` + Librarian → optional first-project AGENTS.md. Propose the first `/bisque:distill` only after 3–5 docs accumulate AND a natural breakpoint hits. Full ritual: [first-use.md](references/first-use.md).
 
 ## Trigger: user says "save this" / "capture that" / a decision lands mid-chat
 
-Suggest `/bisque:add-context`. The slash command surveys conversation, proposes 1–3 candidates (one recommended), and writes only on confirmation. Never silently `bisque add` before proposing. See [add-context.md](references/add-context.md).
+Suggest `/bisque:add-context`. It proposes 1–3 candidates (one recommended) and writes only on confirmation. Never silently `bisque add` before proposing. See [add-context.md](references/add-context.md).
 
 ## Trigger: user starts a new project (or "work in project X" with no AGENTS.md)
 
-Seed AGENTS.md and the project's PM persona at the same time. Run the question script in [project-setup.md](references/project-setup.md) — one question at a time, never bulk-prompt (goal first, then success, principles, non-goals, constraints). Confirm before creating: "Want me to set this up as a project in Bisque?"
+Seed AGENTS.md and the project's PM persona at the same time. Run the question script in [project-setup.md](references/project-setup.md) — one question at a time, goal first. Confirm before creating: "Want me to set this up as a project in Bisque?"
 
 ## Trigger: user says "let's plan / design / scope X" — non-trivial scoping
 
-Use `/bisque:plan-tasks` for native scoping, design and task planning. Match depth to uncertainty; skip task creation for exploration without execution intent. See [plan-tasks.md](references/plan-tasks.md) for guidance and optional evidence.
+Use `/bisque:plan-tasks`. Match depth to uncertainty; skip task creation for exploration without execution intent. See [plan-tasks.md](references/plan-tasks.md) for guidance and optional evidence.
 
 ## Trigger: user says "run chain X" / "execute that chain"
 
@@ -42,11 +46,11 @@ Suggest `/bisque:run-chain`. Check active chains with `bisque chain list`. See [
 
 ## Trigger: chain ends / AGENTS.md stale / learnings grew / user says "clean up / freshen"
 
-Suggest `/bisque:distill` — after a chain or large completion event closes; AGENTS.md clearly stale; persona learnings have grown noticeably; user asks about cleaning up, syncing, or "freshening" the workspace. Suggest, never run unprompted. See [distill-operations.md](references/distill-operations.md).
+Suggest `/bisque:distill` when a chain or large completion event closes, AGENTS.md is clearly stale, persona learnings have grown noticeably, or the user asks to clean up or sync. Suggest, never run unprompted. See [distill-operations.md](references/distill-operations.md).
 
 ## Trigger: design doc / chain / significant code change lands
 
-Ask about adversarial review — multi-agent peer review. Always ask first. See [adversarial-review.md](references/adversarial-review.md).
+Offer adversarial (multi-agent peer) review. Always ask first. See [adversarial-review.md](references/adversarial-review.md).
 
 ## Trigger: structural op (`bisque add` / `move` / `delete` / `bulk-add`)
 
@@ -66,7 +70,7 @@ Propose splitting the directory by topic. Soft — research-heavy workstreams ma
 
 ## Trigger: archive request, or project idle ≥8 weeks
 
-Suggest: "Project [X] hasn't been touched since [date]. Want to archive it?" If confirmed: PM retrospective ([pm-review.md](references/pm-review.md)) → archive distillation (inventory → classify → synthesize → save → move) before moving docs. See [maintenance.md](references/maintenance.md). Never auto-archive.
+Suggest: "Project [X] hasn't been touched since [date]. Want to archive it?" If confirmed: PM retrospective ([pm-review.md](references/pm-review.md)) → archive distillation (inventory → classify → synthesize → save → move). See [maintenance.md](references/maintenance.md).
 
 ## Trigger: error envelope — token-aware handling
 
@@ -82,7 +86,6 @@ Generic 401 → re-auth (`bisque auth login`); 404 → ask user; 500 → retry o
 
 ## Trigger: any other error
 
-- **Auth failure** → "Run `bisque auth login` to authenticate"
 - **API error on user action** → show error, suggest retry
 - **API error on proactive action** → skip silently, try next time
 
@@ -99,7 +102,7 @@ Per-project: **AGENTS.md** (lean entry, <500 words) → **frontmind/** (workstre
 
 ## Capture vs. Skip
 
-**Capture:** architecture decisions, design rationale, research findings, bug root causes, any decision future sessions need. **Skip:** raw code (in git), build/test output, transient debugging, content already in Bisque, casual chat, routine changes. Write to a temp file, then `bisque add <temp-file> --project "Name"`. Mid-conversation: `/bisque:add-context`.
+**Capture:** architecture decisions, design rationale, research findings, bug root causes, any decision future sessions need. **Skip:** raw code (in git), build/test output, transient debugging, content already in Bisque, casual chat, routine changes. Write to a temp file, then `bisque add <temp-file> --project "Name"`.
 
 ## User Rules
 
@@ -112,4 +115,4 @@ Per-project: **AGENTS.md** (lean entry, <500 words) → **frontmind/** (workstre
 
 ## Long-tail references
 
-[task-workflow.md](references/task-workflow.md) · [personas.md](references/personas.md) · [para-classification.md](references/para-classification.md) · [maintenance.md](references/maintenance.md) · [distill-organization.md](references/distill-organization.md) · [autonomous-poller.md](references/autonomous-poller.md) · [_index.md](references/_index.md)
+[task-workflow.md](references/task-workflow.md) · [personas.md](references/personas.md) · [para-classification.md](references/para-classification.md) · [distill-organization.md](references/distill-organization.md) · [autonomous-poller.md](references/autonomous-poller.md) · [_index.md](references/_index.md)

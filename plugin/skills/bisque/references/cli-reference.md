@@ -973,3 +973,7 @@ pnpm smoke:swarm
 ```
 
 The smoke creates a chain in `1-Projects/SwarmSmokeFixture` per run and cancels it on teardown; transient collisions are tolerable. Scratch state under `tests/smoke/.scratch/<run-id>/` is gitignored and removed in `afterAll`.
+
+## Agent Session Reporting
+
+`bisque session report --id <sessionId> --source <source> --status <status>` sends `PUT /v1/agent-sessions/:sessionId`. Use `--revision <integer>` to override the millisecond timestamp, and `--title`, `--summary`, `--project`, `--parent-id`, or `--blocker` to set metadata. Omit fields to preserve them or use repeatable `--clear <field>` to clear them. The CLI rejects `.` and `..` for `--id` and `--parent-id` and prints whether a valid report was applied or stale. See [session-reporting.md](./session-reporting.md) for lifecycle conventions and field limits.
